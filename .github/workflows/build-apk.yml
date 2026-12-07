@@ -23,9 +23,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-
-      - uses: android-actions/setup-android@v3
-
+      
+- uses: android-actions/setup-android@v4
       - name: Installer les dépendances
         run: npm install
 
