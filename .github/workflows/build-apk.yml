@@ -1,0 +1,47 @@
+name: Construire APK Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, principal]
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Installer les dépendances
+        run: npm install
+
+      - name: Générer le projet Android
+        run: npx cap add android
+
+      - name: Synchroniser l'application
+        run: npx cap sync android
+
+      - name: Compiler l'APK
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: Publier l'APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: JPS-DECOUVERTE-MANIEMA-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
